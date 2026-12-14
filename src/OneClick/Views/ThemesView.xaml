@@ -139,7 +139,7 @@
                                         <Border Grid.Column="1"
                                                 Width="22"
                                                 Height="22"
-                                                CornerRadius="11"
+                                                CornerRadius="6"
                                                 Background="{DynamicResource Accent}"
                                                 VerticalAlignment="Top"
                                                 Visibility="{Binding IsSelected, Converter={StaticResource BoolVis}}">

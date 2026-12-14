@@ -82,7 +82,7 @@
 
     <Style x:Key="Pill" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
-        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Padding" Value="10,5" />
     </Style>
 
@@ -212,7 +212,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="999">
+                            CornerRadius="6">
                         <ContentPresenter Margin="{TemplateBinding Padding}"
                                           HorizontalAlignment="Center"
                                           VerticalAlignment="Center" />
