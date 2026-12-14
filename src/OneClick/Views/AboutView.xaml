@@ -40,7 +40,7 @@
                         </StackPanel>
                         <TextBlock Style="{StaticResource Muted}"
                                    Margin="0,4,0,0"
-                                   Text="Быстрые клики, точная позиция, гибкие хоткеи и десять тем оформления." />
+                                   Text="Автокликер для Windows на C# и WPF." />
                     </StackPanel>
                 </StackPanel>
             </Border>

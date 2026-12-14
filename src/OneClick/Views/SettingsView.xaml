@@ -32,7 +32,16 @@
                                                IsChecked="{Binding Settings.Randomize}" />
                     </Grid>
 
-                    <Grid Margin="0,8,0,0">
+                    <Grid Margin="0,8,0,0" IsEnabled="{Binding Settings.Randomize}">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Settings.Randomize}" Value="False">
+                                        <Setter Property="Opacity" Value="0.45" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="52" />
@@ -134,7 +143,7 @@
                         </StackPanel>
                         <TextBox Grid.Column="1"
                                  Style="{StaticResource InputBox}"
-                                 Text="{Binding Settings.MaxClicks, UpdateSourceTrigger=LostFocus}"
+                                 Text="{Binding Settings.MaxClicks, UpdateSourceTrigger=PropertyChanged}"
                                  HorizontalContentAlignment="Center" />
                     </Grid>
 
@@ -160,7 +169,7 @@
                         </StackPanel>
                         <TextBox Grid.Column="1"
                                  Style="{StaticResource InputBox}"
-                                 Text="{Binding Settings.MaxSeconds, UpdateSourceTrigger=LostFocus}"
+                                 Text="{Binding Settings.MaxSeconds, UpdateSourceTrigger=PropertyChanged}"
                                  HorizontalContentAlignment="Center" />
                     </Grid>
 

@@ -20,6 +20,21 @@ public sealed class EnumToBooleanConverter : IValueConverter
     }
 }
 
+/// <summary>Shows an element only while the bound enum equals the converter parameter.</summary>
+public sealed class EnumToVisibilityConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is null || parameter is null) return Visibility.Collapsed;
+        return value.ToString()!.Equals(parameter.ToString(), StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
+    }
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
 public sealed class BoolToVisibilityConverter : IValueConverter
 {
     public bool Invert { get; set; }

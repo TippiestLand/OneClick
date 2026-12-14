@@ -5,6 +5,7 @@
 
     <!-- Converters -->
     <infra:EnumToBooleanConverter x:Key="EnumBool" />
+    <infra:EnumToVisibilityConverter x:Key="EnumVis" />
     <infra:BoolToVisibilityConverter x:Key="BoolVis" />
     <infra:BoolToVisibilityConverter x:Key="BoolVisInv" Invert="True" />
     <infra:InverseBoolConverter x:Key="NotBool" />

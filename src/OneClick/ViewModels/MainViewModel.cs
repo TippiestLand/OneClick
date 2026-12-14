@@ -115,6 +115,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         ? $"Хоткей: {Settings.StartStopHotkey.Display}"
         : "Хоткей не назначен";
 
+    public string PanicHint => Settings.PanicHotkey.IsSet
+        ? $"Стоп: {Settings.PanicHotkey.Display}"
+        : "Стоп не назначен";
+
     public string ClicksText => _clicks.ToString("N0");
 
     public string ElapsedText => _elapsedText;
@@ -247,9 +251,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         switch (e.PropertyName)
         {
             case nameof(AppSettings.StartStopHotkey):
-            case nameof(AppSettings.PanicHotkey):
-            case nameof(AppSettings.PickHotkey):
                 Raise(nameof(HotkeyHint));
+                break;
+            case nameof(AppSettings.PanicHotkey):
+                Raise(nameof(PanicHint));
                 break;
             case nameof(AppSettings.Position):
             case nameof(AppSettings.FixedX):

@@ -49,7 +49,7 @@
                                    Style="{StaticResource Small}"
                                    HorizontalAlignment="Center"
                                    Margin="0,18,0,0" />
-                        <TextBlock Text="Остановить в любой момент: F8"
+                        <TextBlock Text="{Binding PanicHint}"
                                    Style="{StaticResource Small}"
                                    HorizontalAlignment="Center"
                                    Margin="0,6,0,0"
@@ -58,7 +58,12 @@
                 </Border>
 
                 <!-- Right column -->
-                <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                <Grid Grid.Column="1" Margin="14,0,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -90,8 +95,8 @@
                     </Grid>
 
                     <!-- Quick settings -->
-                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
-                        <StackPanel>
+                    <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <StackPanel VerticalAlignment="Top">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -116,7 +121,7 @@
 
                             <Border Style="{StaticResource Hairline}" />
 
-                            <Grid>
+                            <Grid Visibility="{Binding Settings.Mode, Converter={StaticResource EnumVis}, ConverterParameter=Cps}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="86" />
@@ -138,12 +143,12 @@
                                 </StackPanel>
                                 <TextBox Grid.Column="1"
                                          Style="{StaticResource InputBox}"
-                                         Text="{Binding Settings.Cps, StringFormat={}{0:0.#}, UpdateSourceTrigger=LostFocus}"
+                                         Text="{Binding Settings.Cps, StringFormat={}{0:0.#}, UpdateSourceTrigger=PropertyChanged}"
                                          HorizontalContentAlignment="Center"
                                          VerticalAlignment="Center" />
                             </Grid>
 
-                            <Grid Margin="0,10,0,0">
+                            <Grid Margin="0,10,0,0" Visibility="{Binding Settings.Mode, Converter={StaticResource EnumVis}, ConverterParameter=Interval}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="86" />
@@ -165,7 +170,7 @@
                                 </StackPanel>
                                 <TextBox Grid.Column="1"
                                          Style="{StaticResource InputBox}"
-                                         Text="{Binding Settings.IntervalMs, UpdateSourceTrigger=LostFocus}"
+                                         Text="{Binding Settings.IntervalMs, UpdateSourceTrigger=PropertyChanged}"
                                          HorizontalContentAlignment="Center"
                                          VerticalAlignment="Center" />
                             </Grid>
@@ -226,7 +231,7 @@
                                        Text="{Binding PositionSummary, StringFormat={}Точка: {0}}" />
                         </StackPanel>
                     </Border>
-                </StackPanel>
+                </Grid>
             </Grid>
         </StackPanel>
     </ScrollViewer>
