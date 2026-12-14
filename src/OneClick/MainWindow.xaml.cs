@@ -33,7 +33,7 @@ public partial class MainWindow : Window
         var version = Assembly.GetExecutingAssembly().GetName().Version;
         var caption = "v" + (version is null ? "1.0.0" : version.ToString(3));
         VersionText.Text = caption;
-        FooterText.Text = caption + " · TippiestLand";
+        FooterText.Text = caption + " · .NET 11";
 
         viewModel.PositionPicker = PickPosition;
         viewModel.Toast += (title, message) => _tray.Balloon(title, message);
@@ -188,9 +188,6 @@ public partial class MainWindow : Window
     private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
-
-    private void ThemeToggle_Click(object sender, RoutedEventArgs e) =>
-        _viewModel.ToggleThemeCommand.Execute(null);
 
     private void ToggleMaximize() =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;

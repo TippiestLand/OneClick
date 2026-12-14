@@ -16,12 +16,25 @@ public sealed class ToggleSwitch : ToggleButton
         typeof(ToggleSwitch),
         new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
+    private SolidColorBrush? _trackBrush;
+    private Pen? _borderPen;
+    private SolidColorBrush? _fillBrush;
+    private SolidColorBrush? _shadowBrush;
+    private SolidColorBrush? _thumbBrush;
+    private bool _paletteDirty = true;
+
     public ToggleSwitch()
     {
         Width = 46;
         Height = 26;
         Cursor = Cursors.Hand;
         Focusable = false;
+
+        // The control paints itself in OnRender; the stock ToggleButton template
+        // would otherwise draw its own chrome on top of that drawing.
+        Template = null;
+        Background = Brushes.Transparent;
+        BorderThickness = new Thickness(0);
 
         Checked += (_, _) => AnimateTo(1);
         Unchecked += (_, _) => AnimateTo(0);
@@ -31,7 +44,11 @@ public sealed class ToggleSwitch : ToggleButton
             InvalidateVisual();
         };
 
-        ThemeService.Instance.Animated += (_, _) => InvalidateVisual();
+        ThemeService.Instance.Animated += (_, _) =>
+        {
+            _paletteDirty = true;
+            InvalidateVisual();
+        };
     }
 
     public double ThumbPosition
@@ -52,24 +69,37 @@ public sealed class ToggleSwitch : ToggleButton
         BeginAnimation(ThumbPositionProperty, animation);
     }
 
+    private void EnsureResources()
+    {
+        if (!_paletteDirty && _trackBrush is not null) return;
+
+        var themes = ThemeService.Instance;
+        _trackBrush = new SolidColorBrush(themes.Get("SurfaceAlt"));
+        _borderPen = new Pen(new SolidColorBrush(themes.Get("Stroke")), 1);
+        _fillBrush ??= new SolidColorBrush();
+        _shadowBrush ??= new SolidColorBrush(Color.FromArgb(45, 0, 0, 0));
+        _thumbBrush ??= new SolidColorBrush();
+
+        _paletteDirty = false;
+    }
+
     protected override void OnRender(DrawingContext context)
     {
         var width = ActualWidth;
         var height = ActualHeight;
         if (width <= 0 || height <= 0) return;
 
+        EnsureResources();
         var themes = ThemeService.Instance;
         var radius = height / 2;
         var track = new Rect(0, 0, width, height);
 
-        var background = new SolidColorBrush(themes.Get("SurfaceAlt"));
-        var border = new Pen(new SolidColorBrush(themes.Get("Stroke")), 1);
-        context.DrawRoundedRectangle(background, border, track, radius, radius);
+        context.DrawRoundedRectangle(_trackBrush, _borderPen, track, radius, radius);
 
         var accent = themes.Get("Accent");
         var alpha = (byte)Math.Clamp(ThumbPosition * 255, 0, 255);
-        var fill = new SolidColorBrush(Color.FromArgb(alpha, accent.R, accent.G, accent.B));
-        context.DrawRoundedRectangle(fill, null, track, radius, radius);
+        _fillBrush!.Color = Color.FromArgb(alpha, accent.R, accent.G, accent.B);
+        context.DrawRoundedRectangle(_fillBrush, null, track, radius, radius);
 
         const double padding = 3;
         var diameter = height - padding * 2;
@@ -77,14 +107,14 @@ public sealed class ToggleSwitch : ToggleButton
         var center = new Point(left + diameter / 2, height / 2);
 
         context.DrawEllipse(
-            new SolidColorBrush(Color.FromArgb(45, 0, 0, 0)),
+            _shadowBrush,
             null,
             new Point(center.X, center.Y + 1.2),
             diameter / 2,
             diameter / 2);
 
-        var thumbColor = Lerp(themes.Get("FgMuted"), themes.Get("OnAccent"), ThumbPosition);
-        context.DrawEllipse(new SolidColorBrush(thumbColor), null, center, diameter / 2, diameter / 2);
+        _thumbBrush!.Color = Lerp(themes.Get("FgMuted"), themes.Get("OnAccent"), ThumbPosition);
+        context.DrawEllipse(_thumbBrush, null, center, diameter / 2, diameter / 2);
     }
 
     private static Color Lerp(Color from, Color to, double t) => Color.FromRgb(

@@ -204,15 +204,17 @@ public sealed class ClickEngine : IDisposable
         while (!_stop)
         {
             var remaining = targetMilliseconds - _clock.Elapsed.TotalMilliseconds;
-            if (remaining <= 0.05) return;
+            if (remaining <= 0.2) return;
 
-            if (remaining > 4)
+            if (remaining > 2.5)
             {
-                Thread.Sleep(1);
+                // Sleep in short slices: this avoids thousands of 1 ms wake-ups per
+                // click while still letting the stop flag win within ~10 ms.
+                Thread.Sleep((int)Math.Min(remaining - 1.5, 10));
             }
             else
             {
-                Thread.SpinWait(140);
+                Thread.SpinWait(120);
             }
         }
     }

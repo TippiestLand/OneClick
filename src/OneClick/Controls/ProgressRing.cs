@@ -8,6 +8,9 @@ namespace OneClick.Controls;
 /// <summary>
 /// Circular progress indicator drawn by hand: a soft track, a gradient arc and
 /// an indeterminate spinner while the clicker runs without any limit.
+///
+/// Pens and brushes are created once per palette/thickness change instead of on
+/// every frame, which keeps the 60 FPS spinner allocation-free.
 /// </summary>
 public sealed class ProgressRing : FrameworkElement
 {
@@ -32,17 +35,30 @@ public sealed class ProgressRing : FrameworkElement
     private readonly DispatcherTimer _spinner;
     private double _angle;
 
+    private Pen? _trackPen;
+    private Pen? _glowPen;
+    private Pen? _arcPen;
+    private Brush? _tipBrush;
+    private double _cachedThickness = -1;
+    private bool _paletteDirty = true;
+
     public ProgressRing()
     {
         SnapsToDevicePixels = true;
         _spinner = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _spinner.Tick += (_, _) =>
         {
+            if (!IsVisible) return;
             _angle = (_angle + 4.5) % 360;
             InvalidateVisual();
         };
 
-        ThemeService.Instance.Animated += (_, _) => InvalidateVisual();
+        ThemeService.Instance.Animated += (_, _) =>
+        {
+            _paletteDirty = true;
+            InvalidateVisual();
+        };
+
         Loaded += (_, _) => UpdateSpinner();
         Unloaded += (_, _) => _spinner.Stop();
     }
@@ -78,19 +94,60 @@ public sealed class ProgressRing : FrameworkElement
         InvalidateVisual();
     }
 
+    private void EnsureResources(double thickness)
+    {
+        if (!_paletteDirty && Math.Abs(_cachedThickness - thickness) < 0.01) return;
+
+        var themes = ThemeService.Instance;
+        var stroke = themes.Get("Stroke");
+        var accent = themes.Get("Accent");
+        var accentAlt = themes.Get("AccentAlt");
+
+        _trackPen = new Pen(new SolidColorBrush(Color.FromArgb(120, stroke.R, stroke.G, stroke.B)), thickness * 0.55)
+        {
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round
+        };
+        ((SolidColorBrush)_trackPen.Brush).Freeze();
+        _trackPen.Freeze();
+
+        var gradient = new LinearGradientBrush(accent, accentAlt, new Point(0, 0), new Point(1, 1));
+        gradient.Freeze();
+
+        _glowPen = new Pen(new SolidColorBrush(Color.FromArgb(38, accent.R, accent.G, accent.B)), thickness * 2.1)
+        {
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round
+        };
+        ((SolidColorBrush)_glowPen.Brush).Freeze();
+        _glowPen.Freeze();
+
+        _arcPen = new Pen(gradient, thickness)
+        {
+            StartLineCap = PenLineCap.Round,
+            EndLineCap = PenLineCap.Round
+        };
+        _arcPen.Freeze();
+
+        var tip = new SolidColorBrush(Colors.White);
+        tip.Freeze();
+        _tipBrush = tip;
+
+        _cachedThickness = thickness;
+        _paletteDirty = false;
+    }
+
     protected override void OnRender(DrawingContext context)
     {
         var size = Math.Min(ActualWidth, ActualHeight);
         if (size <= 4) return;
 
-        var themes = ThemeService.Instance;
         var thickness = Math.Clamp(Thickness, 2, size / 4);
         var radius = (size - thickness) / 2 - 1;
         var center = new Point(ActualWidth / 2, ActualHeight / 2);
 
-        var stroke = themes.Get("Stroke");
-        var trackPen = new Pen(new SolidColorBrush(Color.FromArgb(120, stroke.R, stroke.G, stroke.B)), thickness * 0.55);
-        context.DrawEllipse(null, trackPen, center, radius, radius);
+        EnsureResources(thickness);
+        context.DrawEllipse(null, _trackPen, center, radius, radius);
 
         var progress = Math.Clamp(Progress, 0, 1);
         if (progress <= 0.001 && !IsActive) return;
@@ -101,28 +158,13 @@ public sealed class ProgressRing : FrameworkElement
         var arc = BuildArc(center, radius, startAngle, sweep);
         if (arc is null) return;
 
-        var accent = themes.Get("Accent");
-        var accentAlt = themes.Get("AccentAlt");
-        var gradient = new LinearGradientBrush(accent, accentAlt, new Point(0, 0), new Point(1, 1));
-
-        var glow = new Pen(new SolidColorBrush(Color.FromArgb(38, accent.R, accent.G, accent.B)), thickness * 2.1)
-        {
-            StartLineCap = PenLineCap.Round,
-            EndLineCap = PenLineCap.Round
-        };
-        context.DrawGeometry(null, glow, arc);
-
-        var pen = new Pen(gradient, thickness)
-        {
-            StartLineCap = PenLineCap.Round,
-            EndLineCap = PenLineCap.Round
-        };
-        context.DrawGeometry(null, pen, arc);
+        context.DrawGeometry(null, _glowPen, arc);
+        context.DrawGeometry(null, _arcPen, arc);
 
         if (progress > 0.001 && progress < 0.999)
         {
             var end = PointOnCircle(center, radius, startAngle + sweep);
-            context.DrawEllipse(new SolidColorBrush(Colors.White), null, end, thickness * 0.28, thickness * 0.28);
+            context.DrawEllipse(_tipBrush, null, end, thickness * 0.28, thickness * 0.28);
         }
     }
 
@@ -153,7 +195,7 @@ public sealed class ProgressRing : FrameworkElement
 
     private static Point PointOnCircle(Point center, double radius, double angleDegrees)
     {
-        var radians = (angleDegrees - 0) * Math.PI / 180.0;
+        var radians = angleDegrees * Math.PI / 180.0;
         return new Point(center.X + radius * Math.Cos(radians), center.Y + radius * Math.Sin(radians));
     }
 }

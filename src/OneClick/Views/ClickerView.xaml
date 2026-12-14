@@ -224,31 +224,6 @@
                             <TextBlock Style="{StaticResource Small}"
                                        Margin="0,8,0,0"
                                        Text="{Binding PositionSummary, StringFormat={}Точка: {0}}" />
-
-                            <Border Style="{StaticResource Hairline}" />
-
-                            <TextBlock Text="Пресеты" Style="{StaticResource Muted}" Margin="0,0,0,8" />
-                            <ItemsControl ItemsSource="{Binding Presets}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button Style="{StaticResource ChipButton}"
-                                                Margin="0,0,8,8"
-                                                Command="{Binding DataContext.ApplyPresetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}"
-                                                ToolTip="{Binding Hint}">
-                                            <TextBlock>
-                                                <Run Text="{Binding Name, Mode=OneWay}" />
-                                                <Run Text="{Binding Hint, Mode=OneWay}" Foreground="{DynamicResource FgMuted}" FontSize="11" />
-                                            </TextBlock>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </StackPanel>

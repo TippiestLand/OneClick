@@ -71,47 +71,6 @@
                             VerticalAlignment="Center"
                             Margin="0,0,10,0"
                             shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                    <Border Style="{StaticResource Pill}"
-                            Background="{DynamicResource Surface}"
-                            BorderBrush="{DynamicResource Stroke}"
-                            BorderThickness="1"
-                            Margin="0,0,12,0">
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse x:Name="StatusDot"
-                                     Width="8"
-                                     Height="8"
-                                     VerticalAlignment="Center">
-                                <Ellipse.Style>
-                                    <Style TargetType="Ellipse">
-                                        <Setter Property="Fill" Value="{DynamicResource FgMuted}" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                                                <Setter Property="Fill" Value="{DynamicResource Success}" />
-                                                <DataTrigger.EnterActions>
-                                                    <BeginStoryboard x:Name="PulseStory">
-                                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
-                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
-                                                                             From="1"
-                                                                             To="0.35"
-                                                                             Duration="0:0:0.7" />
-                                                        </Storyboard>
-                                                    </BeginStoryboard>
-                                                </DataTrigger.EnterActions>
-                                                <DataTrigger.ExitActions>
-                                                    <StopStoryboard BeginStoryboardName="PulseStory" />
-                                                </DataTrigger.ExitActions>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Ellipse.Style>
-                            </Ellipse>
-                            <TextBlock Text="{Binding StatusText}"
-                                       Margin="7,0,0,0"
-                                       FontSize="11.5"
-                                       Foreground="{DynamicResource FgMuted}"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Border>
                     <Button Style="{StaticResource TitleButton}"
                             Content="&#xE921;"
                             ToolTip="Свернуть"
@@ -196,26 +155,10 @@
                         </StackPanel>
 
                         <StackPanel Grid.Row="1">
-                            <Border Style="{StaticResource Hairline}" />
-                            <Button Style="{StaticResource GhostButton}"
-                                    Padding="10,9"
-                                    HorizontalContentAlignment="Left"
-                                    Click="ThemeToggle_Click"
-                                    ToolTip="Быстрое переключение светлой и тёмной темы">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding ThemeIcon}"
-                                               Style="{StaticResource IconText}"
-                                               FontSize="14" />
-                                    <TextBlock Text="Сменить тему"
-                                               Margin="10,0,0,0"
-                                               VerticalAlignment="Center"
-                                               FontSize="12.5" />
-                                </StackPanel>
-                            </Button>
                             <TextBlock x:Name="FooterText"
                                        Style="{StaticResource Small}"
                                        Margin="8,10,0,2"
-                                       Text="v1.0.0 · TippiestLand" />
+                                       Text="v1.0.0" />
                         </StackPanel>
                     </Grid>
                 </Border>

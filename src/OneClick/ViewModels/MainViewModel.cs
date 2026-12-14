@@ -9,9 +9,6 @@ using OneClick.Services;
 
 namespace OneClick.ViewModels;
 
-/// <summary>A one-click speed preset shown as a chip on the main page.</summary>
-public sealed record Preset(string Name, string Hint, double Cps, MouseButtonKind Button, bool Randomize);
-
 public sealed class MainViewModel : INotifyPropertyChanged
 {
     private readonly SettingsService _settingsService;
@@ -40,12 +37,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
             var id = parameter as string ?? (parameter as ThemeDefinition)?.Id;
             if (id is not null) ApplyTheme(id);
         });
-        ToggleThemeCommand = new RelayCommand(() =>
-            ApplyTheme(ThemeService.Instance.Current.IsDark ? "light" : "dark"));
-        ApplyPresetCommand = new RelayCommand(parameter =>
-        {
-            if (parameter is Preset preset) ApplyPreset(preset);
-        });
         PickPositionCommand = new RelayCommand(PickPosition);
         SetModeCommand = new RelayCommand(parameter =>
         {
@@ -59,7 +50,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _engine.CountdownChanged += OnCountdownChanged;
         Settings.PropertyChanged += OnSettingsChanged;
 
-        _uiTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
+        _uiTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _uiTimer.Tick += (_, _) => RefreshStats();
         _uiTimer.Start();
     }
@@ -75,22 +66,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public ThemeDefinition CurrentTheme { get; private set; }
 
-    public IReadOnlyList<Preset> Presets { get; } =
-    [
-        new("Обычный", "10 CPS", 10, MouseButtonKind.Left, true),
-        new("Турбо", "100 CPS", 100, MouseButtonKind.Left, false),
-        new("Снайпер", "0.5 CPS", 0.5, MouseButtonKind.Left, true),
-        new("Ферма", "8 CPS", 8, MouseButtonKind.Left, true),
-        new("Idle", "1 CPS", 1, MouseButtonKind.Left, false)
-    ];
-
     public ICommand ToggleCommand { get; }
 
     public ICommand ApplyThemeCommand { get; }
-
-    public ICommand ToggleThemeCommand { get; }
-
-    public ICommand ApplyPresetCommand { get; }
 
     public ICommand PickPositionCommand { get; }
 
@@ -108,8 +86,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
             _isRunning = value;
             Raise(nameof(IsRunning));
             Raise(nameof(StartButtonText));
-            Raise(nameof(StatusText));
-            Raise(nameof(StatusBrushKey));
+
+            // Poll the engine quickly while it runs and slowly when idle.
+            _uiTimer.Interval = value
+                ? TimeSpan.FromMilliseconds(80)
+                : TimeSpan.FromMilliseconds(400);
         }
     }
 
@@ -122,7 +103,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
             _countdown = value;
             Raise(nameof(Countdown));
             Raise(nameof(IsCountingDown));
-            Raise(nameof(StatusText));
             Raise(nameof(StartButtonText));
         }
     }
@@ -130,12 +110,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public bool IsCountingDown => _countdown > 0;
 
     public string StartButtonText => IsRunning ? "СТОП" : IsCountingDown ? _countdown.ToString() : "СТАРТ";
-
-    public string StatusText => IsRunning
-        ? IsCountingDown ? $"Отсчёт: {_countdown}" : "Работает"
-        : "Готов";
-
-    public string StatusBrushKey => IsRunning ? "Success" : "FgMuted";
 
     public string HotkeyHint => Settings.StartStopHotkey.IsSet
         ? $"Хоткей: {Settings.StartStopHotkey.Display}"
@@ -172,15 +146,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public bool IsDarkTheme => ThemeService.Instance.Current.IsDark;
 
-    public string ThemeIcon => IsDarkTheme ? "\uE706" : "\uE708";
-
     public string PositionSummary => Settings.Position == PositionMode.Fixed
         ? $"{Settings.FixedX} × {Settings.FixedY}"
         : "За курсором";
-
-    public string CpsSummary => Settings.Mode == ClickMode.Cps
-        ? $"{Settings.Cps:0.#} CPS"
-        : $"{Settings.IntervalMs} мс";
 
     public void Toggle()
     {
@@ -212,17 +180,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         Raise(nameof(CurrentTheme));
         Raise(nameof(IsDarkTheme));
-        Raise(nameof(ThemeIcon));
-    }
-
-    public void ApplyPreset(Preset preset)
-    {
-        Settings.Mode = ClickMode.Cps;
-        Settings.Cps = preset.Cps;
-        Settings.Button = preset.Button;
-        Settings.Randomize = preset.Randomize;
-        Settings.RandomPercent = preset.Randomize ? 12 : 0;
-        Raise(nameof(CpsSummary));
     }
 
     private void PickPosition()
@@ -293,13 +250,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
             case nameof(AppSettings.PanicHotkey):
             case nameof(AppSettings.PickHotkey):
                 Raise(nameof(HotkeyHint));
-                break;
-            case nameof(AppSettings.Mode):
-                Raise(nameof(CpsSummary));
-                break;
-            case nameof(AppSettings.Cps):
-            case nameof(AppSettings.IntervalMs):
-                Raise(nameof(CpsSummary));
                 break;
             case nameof(AppSettings.Position):
             case nameof(AppSettings.FixedX):
