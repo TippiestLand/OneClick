@@ -1,0 +1,231 @@
+﻿<Window x:Class="OneClick.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="OneClick"
+        Width="1120"
+        Height="740"
+        MinWidth="980"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="{DynamicResource Bg}"
+        FontFamily="{StaticResource UiFont}"
+        TextOptions.TextFormattingMode="Ideal"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Topmost="{Binding Settings.Topmost}">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            ResizeBorderThickness="7"
+                            GlassFrameThickness="0"
+                            CornerRadius="0"
+                            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Border Background="{DynamicResource BgGradient}"
+            BorderBrush="{DynamicResource Stroke}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Title bar -->
+            <Grid x:Name="TitleBar"
+                  Grid.Row="0"
+                  Background="Transparent"
+                  MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
+                    <Border Width="24" Height="24" Background="{DynamicResource Accent}" CornerRadius="8">
+                        <TextBlock Text="&#xE7C9;"
+                                   Style="{StaticResource IconText}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource OnAccent}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="OneClick"
+                               Margin="10,0,0,0"
+                               VerticalAlignment="Center"
+                               FontSize="13.5"
+                               FontWeight="SemiBold" />
+                    <Border Background="{DynamicResource AccentSoft}"
+                            CornerRadius="999"
+                            Padding="7,2"
+                            Margin="9,0,0,0"
+                            VerticalAlignment="Center">
+                        <TextBlock x:Name="VersionText"
+                                   Text="v1.0.0"
+                                   FontSize="10.5"
+                                   Foreground="{DynamicResource Accent}" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel x:Name="CaptionButtons"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Margin="0,0,10,0"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Border Style="{StaticResource Pill}"
+                            Background="{DynamicResource Surface}"
+                            BorderBrush="{DynamicResource Stroke}"
+                            BorderThickness="1"
+                            Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="StatusDot"
+                                     Width="8"
+                                     Height="8"
+                                     VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{DynamicResource FgMuted}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                <Setter Property="Fill" Value="{DynamicResource Success}" />
+                                                <DataTrigger.EnterActions>
+                                                    <BeginStoryboard x:Name="PulseStory">
+                                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                            <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                                                             From="1"
+                                                                             To="0.35"
+                                                                             Duration="0:0:0.7" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.EnterActions>
+                                                <DataTrigger.ExitActions>
+                                                    <StopStoryboard BeginStoryboardName="PulseStory" />
+                                                </DataTrigger.ExitActions>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding StatusText}"
+                                       Margin="7,0,0,0"
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource FgMuted}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Button Style="{StaticResource TitleButton}"
+                            Content="&#xE921;"
+                            ToolTip="Свернуть"
+                            Click="Minimize_Click" />
+                    <Button Style="{StaticResource TitleButton}"
+                            Content="&#xE922;"
+                            ToolTip="Развернуть"
+                            Click="Maximize_Click" />
+                    <Button Style="{StaticResource CloseButton}"
+                            Content="&#xE8BB;"
+                            ToolTip="Закрыть"
+                            Click="Close_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Body -->
+            <Grid Grid.Row="1" Margin="12,0,12,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="216" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="10">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" VerticalAlignment="Top">
+                            <TextBlock Text="РАЗДЕЛЫ"
+                                       Style="{StaticResource Small}"
+                                       FontSize="10.5"
+                                       Margin="14,8,0,8" />
+
+                            <RadioButton x:Name="NavClicker"
+                                         Style="{StaticResource NavButton}"
+                                         Tag="clicker"
+                                         IsChecked="True"
+                                         Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7C9;" Style="{StaticResource IconText}" />
+                                    <TextBlock Text="Кликер" Margin="11,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton Style="{StaticResource NavButton}"
+                                         Tag="settings"
+                                         Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE713;" Style="{StaticResource IconText}" />
+                                    <TextBlock Text="Настройки" Margin="11,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton Style="{StaticResource NavButton}"
+                                         Tag="themes"
+                                         Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE790;" Style="{StaticResource IconText}" />
+                                    <TextBlock Text="Темы" Margin="11,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton Style="{StaticResource NavButton}"
+                                         Tag="hotkeys"
+                                         Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE765;" Style="{StaticResource IconText}" />
+                                    <TextBlock Text="Хоткеи" Margin="11,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+
+                            <RadioButton Style="{StaticResource NavButton}"
+                                         Tag="about"
+                                         Checked="Nav_Checked">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE946;" Style="{StaticResource IconText}" />
+                                    <TextBlock Text="О программе" Margin="11,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1">
+                            <Border Style="{StaticResource Hairline}" />
+                            <Button Style="{StaticResource GhostButton}"
+                                    Padding="10,9"
+                                    HorizontalContentAlignment="Left"
+                                    Click="ThemeToggle_Click"
+                                    ToolTip="Быстрое переключение светлой и тёмной темы">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding ThemeIcon}"
+                                               Style="{StaticResource IconText}"
+                                               FontSize="14" />
+                                    <TextBlock Text="Сменить тему"
+                                               Margin="10,0,0,0"
+                                               VerticalAlignment="Center"
+                                               FontSize="12.5" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock x:Name="FooterText"
+                                       Style="{StaticResource Small}"
+                                       Margin="8,10,0,2"
+                                       Text="v1.0.0 · TippiestLand" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <ContentControl x:Name="PageHost"
+                                Grid.Column="1"
+                                Margin="12,0,0,0"
+                                ClipToBounds="True"
+                                Focusable="False" />
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

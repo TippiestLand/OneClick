@@ -1,0 +1,102 @@
+<UserControl x:Class="OneClick.Views.HotkeysView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:OneClick.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="4,4,6,12">
+
+            <StackPanel Margin="4,0,0,16">
+                <TextBlock Text="Горячие клавиши" Style="{StaticResource H1}" />
+                <TextBlock Text="Хоткеи работают в любом приложении. Нажмите на поле и введите сочетание."
+                           Style="{StaticResource Muted}"
+                           Margin="0,6,0,0" />
+            </StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Старт / стоп" FontSize="13.5" />
+                            <TextBlock Text="Запускает и останавливает кликер."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,12,0" />
+                        </StackPanel>
+                        <controls:HotkeyBox Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Binding="{Binding Settings.StartStopHotkey, Mode=TwoWay}" />
+                        <Button Grid.Column="2"
+                                Style="{StaticResource TitleButton}"
+                                Content="&#xE72C;"
+                                Margin="8,0,0,0"
+                                ToolTip="Сбросить на F6"
+                                Click="ResetStart_Click" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Hairline}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Аварийный стоп" FontSize="13.5" />
+                            <TextBlock Text="Мгновенно прекращает клики, даже если основное окно скрыто."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,12,0" />
+                        </StackPanel>
+                        <controls:HotkeyBox Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Binding="{Binding Settings.PanicHotkey, Mode=TwoWay}" />
+                        <Button Grid.Column="2"
+                                Style="{StaticResource TitleButton}"
+                                Content="&#xE72C;"
+                                Margin="8,0,0,0"
+                                ToolTip="Сбросить на F8"
+                                Click="ResetPanic_Click" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Hairline}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Выбрать точку" FontSize="13.5" />
+                            <TextBlock Text="Открывает полноэкранный выбор координаты клика."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,12,0" />
+                        </StackPanel>
+                        <controls:HotkeyBox Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Binding="{Binding Settings.PickHotkey, Mode=TwoWay}" />
+                        <Button Grid.Column="2"
+                                Style="{StaticResource TitleButton}"
+                                Content="&#xE72C;"
+                                Margin="8,0,0,0"
+                                ToolTip="Сбросить на F7"
+                                Click="ResetPick_Click" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource CardTight}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="Как это работает" Style="{StaticResource H2}" />
+                    <TextBlock Style="{StaticResource Muted}"
+                               Margin="0,8,0,0"
+                               Text="• Нажмите на поле и введите сочетание, например Ctrl + Alt + K.&#x0a;• Delete или Backspace очищает хоткей.&#x0a;• Esc отменяет запись.&#x0a;• Если сочетание уже занято другой программой, OneClick покажет уведомление." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

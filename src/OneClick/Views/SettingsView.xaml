@@ -1,0 +1,281 @@
+<UserControl x:Class="OneClick.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:OneClick.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="4,4,6,12">
+
+            <StackPanel Margin="4,0,0,16">
+                <TextBlock Text="Настройки" Style="{StaticResource H1}" />
+                <TextBlock Text="Поведение кликера, ограничения и параметры приложения."
+                           Style="{StaticResource Muted}"
+                           Margin="0,6,0,0" />
+            </StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Точность и поведение" Style="{StaticResource H2}" />
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Рандомизация интервала" FontSize="13.5" />
+                            <TextBlock Text="Случайный разброс задержки, чтобы клики не были идеально ровными."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                        </StackPanel>
+                        <controls:ToggleSwitch Grid.Column="1"
+                                               VerticalAlignment="Center"
+                                               IsChecked="{Binding Settings.Randomize}" />
+                    </Grid>
+
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="52" />
+                        </Grid.ColumnDefinitions>
+                        <Slider Style="{StaticResource SliderStyle}"
+                                Minimum="0"
+                                Maximum="90"
+                                TickFrequency="1"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding Settings.RandomPercent}" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Settings.RandomPercent, StringFormat={}{0} %}"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Accent}" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Hairline}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Дрожание позиции" FontSize="13.5" />
+                            <TextBlock Text="Смещает точку фиксированного клика на ±2 пикселя."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                        </StackPanel>
+                        <controls:ToggleSwitch Grid.Column="1"
+                                               VerticalAlignment="Center"
+                                               IsChecked="{Binding Settings.JitterPosition}" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Hairline}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Двойной клик" FontSize="13.5" />
+                            <TextBlock Text="Каждое нажатие отправляется как двойной клик."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                        </StackPanel>
+                        <controls:ToggleSwitch Grid.Column="1"
+                                               VerticalAlignment="Center"
+                                               IsChecked="{Binding IsDoubleClick}" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Hairline}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="52" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Задержка нажатия" FontSize="13.5" />
+                            <TextBlock Text="Сколько миллисекунд кнопка остаётся зажатой."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                            <Slider Style="{StaticResource SliderStyle}"
+                                    Margin="0,8,0,0"
+                                    Minimum="0"
+                                    Maximum="200"
+                                    TickFrequency="5"
+                                    IsSnapToTickEnabled="True"
+                                    Value="{Binding Settings.HoldMs}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Settings.HoldMs, StringFormat={}{0} мс}"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Accent}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="Ограничения" Style="{StaticResource H2}" />
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="110" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Лимит кликов" FontSize="13.5" />
+                            <TextBlock Text="0 — без ограничений. Кликер остановится сам."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                        </StackPanel>
+                        <TextBox Grid.Column="1"
+                                 Style="{StaticResource InputBox}"
+                                 Text="{Binding Settings.MaxClicks, UpdateSourceTrigger=LostFocus}"
+                                 HorizontalContentAlignment="Center" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Style="{StaticResource ChipButton}" Content="100" Tag="100" Click="SetClicks_Click" Margin="0,0,6,0" />
+                        <Button Style="{StaticResource ChipButton}" Content="1 000" Tag="1000" Click="SetClicks_Click" Margin="0,0,6,0" />
+                        <Button Style="{StaticResource ChipButton}" Content="10 000" Tag="10000" Click="SetClicks_Click" Margin="0,0,6,0" />
+                        <Button Style="{StaticResource ChipButton}" Content="∞" Tag="0" Click="SetClicks_Click" />
+                    </StackPanel>
+
+                    <Border Style="{StaticResource Hairline}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="110" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Лимит времени, сек" FontSize="13.5" />
+                            <TextBlock Text="0 — без ограничений."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                        </StackPanel>
+                        <TextBox Grid.Column="1"
+                                 Style="{StaticResource InputBox}"
+                                 Text="{Binding Settings.MaxSeconds, UpdateSourceTrigger=LostFocus}"
+                                 HorizontalContentAlignment="Center" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Style="{StaticResource ChipButton}" Content="30 с" Tag="30" Click="SetSeconds_Click" Margin="0,0,6,0" />
+                        <Button Style="{StaticResource ChipButton}" Content="5 мин" Tag="300" Click="SetSeconds_Click" Margin="0,0,6,0" />
+                        <Button Style="{StaticResource ChipButton}" Content="30 мин" Tag="1800" Click="SetSeconds_Click" Margin="0,0,6,0" />
+                        <Button Style="{StaticResource ChipButton}" Content="∞" Tag="0" Click="SetSeconds_Click" />
+                    </StackPanel>
+
+                    <Border Style="{StaticResource Hairline}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="52" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Отсчёт перед стартом" FontSize="13.5" />
+                            <TextBlock Text="Даёт время переключиться в нужное окно."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                            <Slider Style="{StaticResource SliderStyle}"
+                                    Margin="0,8,0,0"
+                                    Minimum="0"
+                                    Maximum="10"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True"
+                                    Value="{Binding Settings.CountdownSeconds}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Settings.CountdownSeconds, StringFormat={}{0} с}"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Accent}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="Приложение" Style="{StaticResource H2}" />
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Звук при остановке" FontSize="13.5" />
+                            <TextBlock Text="Короткий системный сигнал, когда кликер завершил работу."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                        </StackPanel>
+                        <controls:ToggleSwitch Grid.Column="1"
+                                               VerticalAlignment="Center"
+                                               IsChecked="{Binding Settings.PlaySound}" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Hairline}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Поверх всех окон" FontSize="13.5" />
+                            <TextBlock Text="Окно остаётся видимым даже при переключении приложений."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                        </StackPanel>
+                        <controls:ToggleSwitch Grid.Column="1"
+                                               VerticalAlignment="Center"
+                                               IsChecked="{Binding Settings.Topmost}" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Hairline}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Сворачивать в трей" FontSize="13.5" />
+                            <TextBlock Text="Кнопка «свернуть» прячет окно в область уведомлений."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                        </StackPanel>
+                        <controls:ToggleSwitch Grid.Column="1"
+                                               VerticalAlignment="Center"
+                                               IsChecked="{Binding Settings.MinimizeToTray}" />
+                    </Grid>
+
+                    <Border Style="{StaticResource Hairline}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Стартовать свёрнутым" FontSize="13.5" />
+                            <TextBlock Text="Приложение запускается сразу в трее."
+                                       Style="{StaticResource Small}"
+                                       Margin="0,3,8,0" />
+                        </StackPanel>
+                        <controls:ToggleSwitch Grid.Column="1"
+                                               VerticalAlignment="Center"
+                                               IsChecked="{Binding Settings.StartMinimized}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

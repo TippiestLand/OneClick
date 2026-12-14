@@ -1,0 +1,258 @@
+<UserControl x:Class="OneClick.Views.ClickerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:OneClick.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="4,4,6,12">
+
+            <StackPanel Margin="4,0,0,16">
+                <TextBlock Text="Автокликер" Style="{StaticResource H1}" />
+                <TextBlock Text="Настройте скорость и позицию, затем нажмите «Старт» или горячую клавишу."
+                           Style="{StaticResource Muted}"
+                           Margin="0,6,0,0" />
+            </StackPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="352" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Big start card -->
+                <Border Grid.Column="0" Style="{StaticResource Card}" Padding="22,24">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid Width="264" Height="264">
+                            <controls:ProgressRing Width="264"
+                                                   Height="264"
+                                                   Thickness="14"
+                                                   Progress="{Binding Progress}"
+                                                   IsActive="{Binding IsRunning}" />
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ClicksText}"
+                                           Style="{StaticResource StatValue}"
+                                           FontSize="32"
+                                           HorizontalAlignment="Center" />
+                                <TextBlock Text="кликов"
+                                           Style="{StaticResource Small}"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,0,0,16" />
+                                <Button Content="{Binding StartButtonText}"
+                                        Style="{StaticResource PrimaryButton}"
+                                        Width="148"
+                                        Height="54"
+                                        FontSize="15"
+                                        Click="StartStop_Click" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{Binding HotkeyHint}"
+                                   Style="{StaticResource Small}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,18,0,0" />
+                        <TextBlock Text="Остановить в любой момент: F8"
+                                   Style="{StaticResource Small}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,6,0,0"
+                                   Opacity="0.7" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Right column -->
+                <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardTight}" Margin="0,0,8,0">
+                            <StackPanel>
+                                <TextBlock Text="ВРЕМЯ" Style="{StaticResource Small}" FontSize="10.5" />
+                                <TextBlock Text="{Binding ElapsedText}" Style="{StaticResource StatValue}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource CardTight}" Margin="4,0,4,0">
+                            <StackPanel>
+                                <TextBlock Text="CPS СЕЙЧАС" Style="{StaticResource Small}" FontSize="10.5" />
+                                <TextBlock Text="{Binding CpsText}" Style="{StaticResource StatValue}" Margin="0,6,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource CardTight}" Margin="8,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="СРЕДНЕЕ" Style="{StaticResource Small}" FontSize="10.5" />
+                                <TextBlock Style="{StaticResource StatValue}" Margin="0,6,0,0">
+                                    <Run Text="{Binding AverageText, Mode=OneWay}" />
+                                    <Run Text="/с" FontSize="13" Foreground="{DynamicResource FgMuted}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Quick settings -->
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Режим" Style="{StaticResource H2}" VerticalAlignment="Center" />
+                                <Border Grid.Column="1"
+                                        Background="{DynamicResource SurfaceAlt}"
+                                        CornerRadius="12"
+                                        Padding="3"
+                                        HorizontalAlignment="Right">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource Segment}"
+                                                     Content="Интервал"
+                                                     IsChecked="{Binding Settings.Mode, Converter={StaticResource EnumBool}, ConverterParameter=Interval, Mode=TwoWay}" />
+                                        <RadioButton Style="{StaticResource Segment}"
+                                                     Content="CPS"
+                                                     IsChecked="{Binding Settings.Mode, Converter={StaticResource EnumBool}, ConverterParameter=Cps, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Border Style="{StaticResource Hairline}" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="86" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <Grid>
+                                        <TextBlock Text="Кликов в секунду" Style="{StaticResource Muted}" />
+                                        <TextBlock Text="{Binding Settings.Cps, StringFormat={}{0:0.#}}"
+                                                   HorizontalAlignment="Right"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Accent}" />
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}"
+                                            Minimum="0.1"
+                                            Maximum="100"
+                                            SmallChange="0.1"
+                                            LargeChange="1"
+                                            Value="{Binding Settings.Cps, Mode=TwoWay}" />
+                                </StackPanel>
+                                <TextBox Grid.Column="1"
+                                         Style="{StaticResource InputBox}"
+                                         Text="{Binding Settings.Cps, StringFormat={}{0:0.#}, UpdateSourceTrigger=LostFocus}"
+                                         HorizontalContentAlignment="Center"
+                                         VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="86" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                    <Grid>
+                                        <TextBlock Text="Интервал, мс" Style="{StaticResource Muted}" />
+                                        <TextBlock Text="{Binding Settings.IntervalMs}"
+                                                   HorizontalAlignment="Right"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Accent}" />
+                                    </Grid>
+                                    <Slider Style="{StaticResource SliderStyle}"
+                                            Minimum="1"
+                                            Maximum="5000"
+                                            SmallChange="1"
+                                            LargeChange="50"
+                                            Value="{Binding Settings.IntervalMs, Mode=TwoWay}" />
+                                </StackPanel>
+                                <TextBox Grid.Column="1"
+                                         Style="{StaticResource InputBox}"
+                                         Text="{Binding Settings.IntervalMs, UpdateSourceTrigger=LostFocus}"
+                                         HorizontalContentAlignment="Center"
+                                         VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Border Style="{StaticResource Hairline}" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Кнопка" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+                                <Border Grid.Column="1"
+                                        Background="{DynamicResource SurfaceAlt}"
+                                        CornerRadius="11"
+                                        Padding="3"
+                                        HorizontalAlignment="Right">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource Segment}"
+                                                     Content="ЛКМ"
+                                                     IsChecked="{Binding Settings.Button, Converter={StaticResource EnumBool}, ConverterParameter=Left, Mode=TwoWay}" />
+                                        <RadioButton Style="{StaticResource Segment}"
+                                                     Content="ПКМ"
+                                                     IsChecked="{Binding Settings.Button, Converter={StaticResource EnumBool}, ConverterParameter=Right, Mode=TwoWay}" />
+                                        <RadioButton Style="{StaticResource Segment}"
+                                                     Content="СКМ"
+                                                     IsChecked="{Binding Settings.Button, Converter={StaticResource EnumBool}, ConverterParameter=Middle, Mode=TwoWay}" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Позиция" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Border Background="{DynamicResource SurfaceAlt}" CornerRadius="11" Padding="3">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Style="{StaticResource Segment}"
+                                                         Content="За курсором"
+                                                         IsChecked="{Binding Settings.Position, Converter={StaticResource EnumBool}, ConverterParameter=Cursor, Mode=TwoWay}" />
+                                            <RadioButton Style="{StaticResource Segment}"
+                                                         Content="Фиксированная"
+                                                         IsChecked="{Binding Settings.Position, Converter={StaticResource EnumBool}, ConverterParameter=Fixed, Mode=TwoWay}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Button Style="{StaticResource ChipButton}"
+                                            Content="Выбрать точку"
+                                            Margin="8,0,0,0"
+                                            Click="PickPosition_Click" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Style="{StaticResource Small}"
+                                       Margin="0,8,0,0"
+                                       Text="{Binding PositionSummary, StringFormat={}Точка: {0}}" />
+
+                            <Border Style="{StaticResource Hairline}" />
+
+                            <TextBlock Text="Пресеты" Style="{StaticResource Muted}" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding Presets}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource ChipButton}"
+                                                Margin="0,0,8,8"
+                                                Command="{Binding DataContext.ApplyPresetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="{Binding Hint}">
+                                            <TextBlock>
+                                                <Run Text="{Binding Name, Mode=OneWay}" />
+                                                <Run Text="{Binding Hint, Mode=OneWay}" Foreground="{DynamicResource FgMuted}" FontSize="11" />
+                                            </TextBlock>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
