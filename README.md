@@ -2,6 +2,12 @@
 
 Автокликер для Windows на C# и WPF. Клики отправляются через Win32 `SendInput` из отдельного потока, интерфейс на MVVM.
 
+## Скачать
+
+**[OneClick.exe для Windows (x64)](https://github.com/TippiestLand/OneClick/releases/latest/download/OneClick.exe)** — один файл, .NET устанавливать не нужно. Скачайте и запустите.
+
+Windows может показать предупреждение SmartScreen, потому что файл не подписан: «Подробнее» → «Выполнить всё равно».
+
 ![Главное окно](docs/screenshot.png)
 
 ## Возможности
@@ -37,7 +43,8 @@
 ## Требования
 
 - Windows 10 или 11 (x64).
-- [.NET 11 SDK](https://dotnet.microsoft.com/) для сборки.
+- Для готового `OneClick.exe` ничего доустанавливать не нужно.
+- [.NET 11 SDK](https://dotnet.microsoft.com/) — только для сборки из исходников.
 
 ## Сборка
 
@@ -50,8 +57,10 @@ dotnet run --project src/OneClick/OneClick.csproj
 Опубликовать одним файлом:
 
 ```powershell
-dotnet publish src/OneClick/OneClick.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
+dotnet publish src/OneClick/OneClick.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
 ```
+
+На выходе будет `publish/OneClick.exe` — самодостаточная сборка со встроенным .NET, около 70 МБ.
 
 ## Структура
 

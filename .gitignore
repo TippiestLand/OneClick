@@ -34,3 +34,6 @@ desktop.ini
 
 # Logs
 *.log
+
+# Publish output
+publish/
