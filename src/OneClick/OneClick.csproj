@@ -10,11 +10,19 @@
     <AssemblyName>OneClick</AssemblyName>
     <RootNamespace>OneClick</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
+    <ApplicationIcon>Assets\oneclick.ico</ApplicationIcon>
+    <Version>1.0.1</Version>
+    <FileVersion>1.0.1.0</FileVersion>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <AssemblyTitle>OneClick</AssemblyTitle>
     <Authors>TippiestLand</Authors>
+    <Company>TippiestLand</Company>
+    <Copyright>(c) 2026 TippiestLand</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>OneClick</Product>
-    <Description>Modern autoclicker for Windows with themes, animations and global hotkeys.</Description>
+    <Description>Autoclicker for Windows with themes, saved click points and global hotkeys.</Description>
     <RepositoryUrl>https://github.com/TippiestLand/OneClick</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>

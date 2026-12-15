@@ -6,7 +6,19 @@
 
 **[OneClick.exe для Windows (x64)](https://github.com/TippiestLand/OneClick/releases/latest/download/OneClick.exe)** — один файл, .NET устанавливать не нужно. Скачайте и запустите.
 
+[OneClick-portable.zip](https://github.com/TippiestLand/OneClick/releases/latest/download/OneClick-portable.zip) — то же самое папкой, если антивирус ругается на однофайловую сборку.
+
 Windows может показать предупреждение SmartScreen, потому что файл не подписан: «Подробнее» → «Выполнить всё равно».
+
+## Антивирус
+
+OneClick — автокликер, а такие программы иногда попадают в эвристику антивирусов. Файл не подписан сертификатом, поэтому некоторые антивирусы могут показать предупреждение.
+
+- Если ругается на однофайловую сборку, скачайте `OneClick-portable.zip` из релиза, распакуйте в папку и запустите `OneClick.exe`. Там те же файлы, но без самораспаковки.
+- SHA-256 файла указан в описании релиза. Проверить можно так: `Get-FileHash .\OneClick.exe -Algorithm SHA256`.
+- При ложном срабатывании файл можно отправить в Microsoft: https://www.microsoft.com/wdsi/filesubmission
+
+Полностью гарантировать отсутствие ложных срабатываний без подписи кода нельзя. Антивирус отключать не нужно.
 
 ![Главное окно](docs/screenshot.png)
 

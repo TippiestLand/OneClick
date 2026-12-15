@@ -36,4 +36,5 @@ desktop.ini
 *.log
 
 # Publish output
-publish/
+publish*/
+*.zip

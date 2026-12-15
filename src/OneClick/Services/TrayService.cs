@@ -28,7 +28,7 @@ public sealed class TrayService : IDisposable
 
         _icon = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = LoadAppIcon(),
             Text = "OneClick — автокликер",
             ContextMenuStrip = menu,
             Visible = false
@@ -59,5 +59,24 @@ public sealed class TrayService : IDisposable
         _icon.Visible = false;
         _icon.Dispose();
         _icon = null;
+    }
+
+    private static Icon LoadAppIcon()
+    {
+        try
+        {
+            var path = Environment.ProcessPath;
+            if (!string.IsNullOrEmpty(path))
+            {
+                var icon = Icon.ExtractAssociatedIcon(path);
+                if (icon is not null) return icon;
+            }
+        }
+        catch
+        {
+            // Fall back to the stock icon rather than failing at startup.
+        }
+
+        return SystemIcons.Application;
     }
 }
