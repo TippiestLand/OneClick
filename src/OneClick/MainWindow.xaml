@@ -40,14 +40,11 @@
                   Background="Transparent"
                   MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <StackPanel Margin="14,0,0,0" VerticalAlignment="Center" Orientation="Horizontal">
-                    <Border Width="24" Height="24" Background="{DynamicResource Accent}" CornerRadius="8">
-                        <TextBlock Text="&#xE7C9;"
-                                   Style="{StaticResource IconText}"
-                                   FontSize="12"
-                                   Foreground="{DynamicResource OnAccent}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
-                    </Border>
+                    <Image Source="/Assets/oneclick.png"
+                           Width="24"
+                           Height="24"
+                           VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Text="OneClick"
                                Margin="10,0,0,0"
                                VerticalAlignment="Center"

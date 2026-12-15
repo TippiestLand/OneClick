@@ -11,9 +11,9 @@
     <RootNamespace>OneClick</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\oneclick.ico</ApplicationIcon>
-    <Version>1.0.1</Version>
-    <FileVersion>1.0.1.0</FileVersion>
-    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <Version>1.0.2</Version>
+    <FileVersion>1.0.2.0</FileVersion>
+    <AssemblyVersion>1.0.2.0</AssemblyVersion>
     <AssemblyTitle>OneClick</AssemblyTitle>
     <Authors>TippiestLand</Authors>
     <Company>TippiestLand</Company>
@@ -31,6 +31,10 @@
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\oneclick.png" />
   </ItemGroup>
 
 </Project>
