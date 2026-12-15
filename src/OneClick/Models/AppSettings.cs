@@ -25,6 +25,7 @@ public sealed class AppSettings : INotifyPropertyChanged
     private int _maxSeconds;
     private int _countdownSeconds;
     private bool _playSound;
+    private List<SavedPoint> _savedPoints = new();
     private string _themeId = "dark";
     private bool _minimizeToTray = true;
     private bool _startMinimized;
@@ -137,6 +138,13 @@ public sealed class AppSettings : INotifyPropertyChanged
     {
         get => _playSound;
         set => Set(ref _playSound, value);
+    }
+
+    /// <summary>Recently picked click points, newest first.</summary>
+    public List<SavedPoint> SavedPoints
+    {
+        get => _savedPoints;
+        set => Set(ref _savedPoints, value ?? new List<SavedPoint>());
     }
 
     public string ThemeId

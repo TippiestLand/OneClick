@@ -38,6 +38,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
             if (id is not null) ApplyTheme(id);
         });
         PickPositionCommand = new RelayCommand(PickPosition);
+        UseSavedPointCommand = new RelayCommand(parameter =>
+        {
+            if (parameter is SavedPoint point)
+            {
+                RememberPoint(point);
+                SelectPoint(point);
+            }
+        });
         SetModeCommand = new RelayCommand(parameter =>
         {
             if (parameter is string mode && Enum.TryParse<ClickMode>(mode, true, out var parsed))
@@ -45,6 +53,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 Settings.Mode = parsed;
             }
         });
+
+        foreach (var point in Settings.SavedPoints)
+        {
+            if (SavedPoints.All(p => p.X != point.X || p.Y != point.Y))
+            {
+                SavedPoints.Add(point);
+            }
+        }
 
         _engine.Stopped += OnEngineStopped;
         _engine.CountdownChanged += OnCountdownChanged;
@@ -64,6 +80,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public ObservableCollection<ThemeItem> ThemeItems { get; }
 
+    /// <summary>Recently picked click points, newest first.</summary>
+    public ObservableCollection<SavedPoint> SavedPoints { get; } = new();
+
+    public bool HasSavedPoints => SavedPoints.Count > 0;
+
     public ThemeDefinition CurrentTheme { get; private set; }
 
     public ICommand ToggleCommand { get; }
@@ -71,6 +92,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public ICommand ApplyThemeCommand { get; }
 
     public ICommand PickPositionCommand { get; }
+
+    public ICommand UseSavedPointCommand { get; }
 
     public ICommand SetModeCommand { get; }
 
@@ -192,10 +215,32 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var point = PositionPicker();
         if (point is null) return;
 
-        Settings.FixedX = point.Value.X;
-        Settings.FixedY = point.Value.Y;
+        var saved = new SavedPoint { X = point.Value.X, Y = point.Value.Y };
+        RememberPoint(saved);
+        SelectPoint(saved);
+    }
+
+    private void SelectPoint(SavedPoint point)
+    {
+        Settings.FixedX = point.X;
+        Settings.FixedY = point.Y;
         Settings.Position = PositionMode.Fixed;
         Raise(nameof(PositionSummary));
+
+        // Persist immediately: the user may close the app right after picking.
+        _settingsService.Save();
+    }
+
+    private void RememberPoint(SavedPoint point)
+    {
+        var existing = SavedPoints.FirstOrDefault(p => p.X == point.X && p.Y == point.Y);
+        if (existing is not null) SavedPoints.Remove(existing);
+
+        SavedPoints.Insert(0, point);
+        while (SavedPoints.Count > 8) SavedPoints.RemoveAt(SavedPoints.Count - 1);
+
+        Settings.SavedPoints = SavedPoints.ToList();
+        Raise(nameof(HasSavedPoints));
     }
 
     private ClickParameters BuildParameters() => new()

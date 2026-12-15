@@ -1,6 +1,7 @@
 <UserControl x:Class="OneClick.Views.ThemesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:OneClick.Infrastructure">
     <UserControl.Resources>
         <Style x:Key="ThemeCard" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
@@ -37,7 +38,9 @@
         </Style>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  infra:SmoothScroll.IsEnabled="True">
         <StackPanel Margin="4,4,6,12">
 
             <StackPanel Margin="4,0,0,16">

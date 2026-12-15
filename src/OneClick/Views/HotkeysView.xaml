@@ -1,8 +1,11 @@
 <UserControl x:Class="OneClick.Views.HotkeysView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:controls="clr-namespace:OneClick.Controls">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+             xmlns:controls="clr-namespace:OneClick.Controls"
+             xmlns:infra="clr-namespace:OneClick.Infrastructure">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  infra:SmoothScroll.IsEnabled="True">
         <StackPanel Margin="4,4,6,12">
 
             <StackPanel Margin="4,0,0,16">
